@@ -10,17 +10,34 @@ export default function Login() {
   const [errorMsg, setErrorMsg] = useState('')
   const navigate = useNavigate()
 
-  const handleAuth = async (e) => {
+    const handleAuth = async (e) => {
     e.preventDefault()
     setLoading(true)
     setErrorMsg('')
+
     let error
     if (isSignUp) {
       const { error: signUpError } = await supabase.auth.signUp({ email, password })
       error = signUpError
     } else {
-      const { error: signInError } = await supabase.auth.signInWithPassword({ email, password })
+      const { data: authData, error: signInError } = await supabase.auth.signInWithPassword({ email, password })
       error = signInError
+
+      // Если вход прошел успешно, проверяем бан
+      if (authData?.user) {
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('is_banned')
+          .eq('id', authData.user.id)
+          .single()
+
+        if (profile?.is_banned) {
+          await supabase.auth.signOut() // Сразу выходим
+          setErrorMsg('Ваш аккаунт заблокирован администратором.')
+          setLoading(false)
+          return
+        }
+      }
     }
 
     if (error) {

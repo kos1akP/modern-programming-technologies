@@ -11,37 +11,47 @@ export default function Header() {
     // 1. Проверяем текущую сессию при загрузке
     supabase.auth.getSession().then(({ data: { session } }) => {
       setUser(session?.user ?? null)
-      if (session?.user) checkAdmin(session.user.id)
+      if (session?.user) checkUserStatus(session.user.id)
     })
 
     // 2. Слушаем изменения (вход/выход)
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null)
-      if (session?.user) checkAdmin(session.user.id)
+      if (session?.user) checkUserStatus(session.user.id)
       else setIsAdmin(false)
     })
 
     return () => subscription.unsubscribe()
-  }, [])
+  }, [navigate])
 
-  // Проверка, является ли пользователь админом
-  const checkAdmin = async (userId) => {
+  // Проверка статуса пользователя (админ или забанен)
+  const checkUserStatus = async (userId) => {
     try {
       const { data, error } = await supabase
         .from('profiles')
-        .select('is_admin')
+        .select('is_admin, is_banned')
         .eq('id', userId)
-        .maybeSingle() // Используем maybeSingle вместо single
+        .maybeSingle()
       
       if (error) {
-        console.error("Ошибка проверки админа:", error.message)
+        console.error("Ошибка проверки статуса:", error.message)
         return
       }
-      if (data && data.is_admin) {
-        setIsAdmin(true)
+
+      if (data?.is_banned) {
+        alert('Ваш аккаунт заблокирован администратором. Выход из системы.')
+        await supabase.auth.signOut()
+        navigate('/login')
+        return
       }
-    } catch (e) {
-      console.error("Критическая ошибка проверки админа:", e)
+
+      if (data?.is_admin) {
+        setIsAdmin(true)
+      } else {
+        setIsAdmin(false)
+      }
+    } catch (err) {
+      console.error("Сбой:", err)
     }
   }
 
