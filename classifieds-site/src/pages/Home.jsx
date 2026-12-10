@@ -4,7 +4,7 @@ import ListingCard from '../components/ListingCard'
 import { mockListings } from '../data/mockListings'
 import { useEffect } from 'react'
 import { supabase } from '../lib/supabase'
-
+// dasasd
 export default function Home() {
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('Все')
