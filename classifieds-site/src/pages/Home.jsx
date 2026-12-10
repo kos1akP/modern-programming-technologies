@@ -6,17 +6,20 @@ import { supabase } from '../lib/supabase'
 export default function Home() {
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('Все')
-  const [listings, setListings] = useState([]) // Здесь будут данные из базы
+  const [listings, setListings] = useState([]) 
   const [loading, setLoading] = useState(true)
 
-  // Загружаем данные из базы при монтировании компонента
   useEffect(() => {
     async function fetchListings() {
       setLoading(true)
-      // Запрашиваем все объявления, сортируя по дате создания (новые сверху)
+      
+      // Запрашиваем объявления и СРАЗУ подтягиваем email автора из profiles
       const { data, error } = await supabase
         .from('listings')
-        .select('*')
+        .select(`
+          *,
+          profiles ( email )
+        `)
         .order('created_at', { ascending: false })
 
       if (error) {
@@ -29,10 +32,8 @@ export default function Home() {
     fetchListings()
   }, [])
 
-  // Собираем категории на основе загруженных объявлений
   const categories = ['Все', ...new Set(listings.map(l => l.category))]
 
-  // Фильтрация
   const filtered = useMemo(() => {
     return listings.filter(l => {
       const matchesQuery =
@@ -47,7 +48,6 @@ export default function Home() {
     <div className="min-h-screen bg-paper">
       <Header />
 
-      {/* Hero / поиск */}
       <section className="border-b-2 border-ink">
         <div className="max-w-6xl mx-auto px-4 py-12 text-center">
           <h1 className="font-display text-5xl md:text-6xl font-black uppercase tracking-tight text-ink mb-4">
@@ -71,7 +71,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Категории */}
       <section className="max-w-6xl mx-auto px-4 py-6">
         <div className="flex flex-wrap gap-3 justify-center">
           {categories.map(c => (
@@ -90,15 +89,14 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Список объявлений */}
-      <section className="max-w-6xl mx-auto px-4 pb-12 min-h-75">
+      <section className="max-w-6xl mx-auto px-4 pb-12 min-h-[300px]">
         {loading ? (
           <p className="text-center font-body text-ink-light italic py-12 text-lg">
             Загрузка объявлений...
           </p>
         ) : filtered.length === 0 ? (
           <div className="text-center py-12">
-            <p className="font-body text-ink-light italic text-lg mb-4">
+            <p className="font-body text-ink-light italic text-lg">
               Объявлений пока нет.
             </p>
           </div>
