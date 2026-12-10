@@ -20,4 +20,4 @@ export default function ListingCard({ listing }) {
       </div>
     </article>
   )
-}
+}//
