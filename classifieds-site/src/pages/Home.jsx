@@ -76,14 +76,7 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-paper">
       <Header />
-
-      {/* ЗЕЛЕНАЯ ПЛАШКА ДЛЯ ПРОВЕРКИ (можно удалить потом) */}
-      {isAdmin && (
-        <div className="bg-green-200 text-green-900 text-center py-2 font-bold border-b-2 border-ink">
-          ✅ ВЫ ВОШЛИ КАК АДМИН (Кнопки удаления активны)
-        </div>
-      )}
-
+      
       <section className="border-b-2 border-ink">
         <div className="max-w-6xl mx-auto px-4 py-12 text-center">
           <h1 className="font-display text-5xl md:text-6xl font-black uppercase tracking-tight text-ink mb-4">
