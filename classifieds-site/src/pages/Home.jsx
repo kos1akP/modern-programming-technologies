@@ -1,39 +1,38 @@
 import { useState, useMemo, useEffect } from 'react'
 import Header from '../components/Header'
 import ListingCard from '../components/ListingCard'
-import { mockListings } from '../data/mockListings'
 import { supabase } from '../lib/supabase'
 
 export default function Home() {
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('Все')
-  
-  // В будущем здесь будут данные из базы. Пока используем мок-данные для отображения
-  const [listings, setListings] = useState(mockListings)
+  const [listings, setListings] = useState([]) // Здесь будут данные из базы
+  const [loading, setLoading] = useState(true)
 
-  // Проверка подключения к Supabase (из вашего кода)
+  // Загружаем данные из базы при монтировании компонента
   useEffect(() => {
-    async function checkSupabase() {
-      console.log("Пытаюсь подключиться к Supabase...")
-      const { data, error } = await supabase.from('listings').select('*')
-      
+    async function fetchListings() {
+      setLoading(true)
+      // Запрашиваем все объявления, сортируя по дате создания (новые сверху)
+      const { data, error } = await supabase
+        .from('listings')
+        .select('*')
+        .order('created_at', { ascending: false })
+
       if (error) {
-        console.error("❌ Ошибка подключения к базе:", error.message)
+        console.error("Ошибка при загрузке объявлений:", error.message)
       } else {
-        console.log("✅ Подключение к PostgreSQL успешно! Данные из таблицы listings:", data)
-        // Если в базе есть данные, мы можем их использовать (раскомментируйте, когда добавите записи в БД)
-        // if (data && data.length > 0) {
-        //   setListings(data)
-        // }
+        setListings(data || [])
       }
+      setLoading(false)
     }
-    checkSupabase()
+    fetchListings()
   }, [])
 
-  // Собираем категории на основе текущих объявлений
+  // Собираем категории на основе загруженных объявлений
   const categories = ['Все', ...new Set(listings.map(l => l.category))]
 
-  // Фильтрация объявлений по поиску и категории
+  // Фильтрация
   const filtered = useMemo(() => {
     return listings.filter(l => {
       const matchesQuery =
@@ -92,11 +91,17 @@ export default function Home() {
       </section>
 
       {/* Список объявлений */}
-      <section className="max-w-6xl mx-auto px-4 pb-12">
-        {filtered.length === 0 ? (
+      <section className="max-w-6xl mx-auto px-4 pb-12 min-h-[300px]">
+        {loading ? (
           <p className="text-center font-body text-ink-light italic py-12 text-lg">
-            Ничего не найдено. Попробуйте изменить запрос.
+            Загрузка объявлений...
           </p>
+        ) : filtered.length === 0 ? (
+          <div className="text-center py-12">
+            <p className="font-body text-ink-light italic text-lg mb-4">
+              Объявлений пока нет.
+            </p>
+          </div>
         ) : (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {filtered.map(l => (
