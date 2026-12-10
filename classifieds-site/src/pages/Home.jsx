@@ -16,10 +16,10 @@ export default function Home() {
       // Запрашиваем объявления и СРАЗУ подтягиваем email автора из profiles
       const { data, error } = await supabase
         .from('listings')
-        .select(`
-          *,
-          profiles ( email )
-        `)
+       .select(`
+  *,
+  profiles!fk_user ( email )
+`)
         .order('created_at', { ascending: false })
 
       if (error) {
