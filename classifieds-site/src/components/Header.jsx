@@ -55,11 +55,21 @@ export default function Header() {
           {/* Если пользователь вошел в систему */}
           {user ? (
             <div className="flex items-center gap-4">
+              
+              {/* Ссылка на админ-панель (только для админов) */}
               {isAdmin && (
                 <Link to="/admin" className="text-accent-brick font-bold hover:underline">
                   Админ-панель
                 </Link>
               )}
+              
+              {/* Кнопка создания объявления */}
+              <Link 
+                to="/create" 
+                className="px-3 py-1.5 bg-accent-brick text-paper font-bold hover:bg-ink transition-colors border-2 border-ink"
+              >
+                + Разместить
+              </Link>
               
               {/* Плашка с email */}
               <div className="flex items-center gap-2 bg-paper-dark border border-ink px-3 py-1.5 text-ink">
@@ -67,6 +77,7 @@ export default function Header() {
                 <span className="font-bold text-sm normal-case">{user.email}</span>
               </div>
               
+              {/* Кнопка выхода */}
               <button 
                 onClick={handleLogout} 
                 className="text-ink hover:text-accent-brick transition-colors font-bold"
