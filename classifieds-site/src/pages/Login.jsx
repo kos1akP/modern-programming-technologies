@@ -14,14 +14,11 @@ export default function Login() {
     e.preventDefault()
     setLoading(true)
     setErrorMsg('')
-
     let error
     if (isSignUp) {
-      // Регистрация
       const { error: signUpError } = await supabase.auth.signUp({ email, password })
       error = signUpError
     } else {
-      // Вход
       const { error: signInError } = await supabase.auth.signInWithPassword({ email, password })
       error = signInError
     }
@@ -29,7 +26,7 @@ export default function Login() {
     if (error) {
       setErrorMsg(error.message)
     } else {
-      navigate('/') // После входа перенаправляем на главную
+      navigate('/')
     }
     setLoading(false)
   }
@@ -37,8 +34,6 @@ export default function Login() {
   return (
     <div className="min-h-screen flex items-center justify-center px-4 bg-paper">
       <div className="w-full max-w-md p-8 bg-paper-dark border-4 border-ink shadow-[8px_8px_0px_0px_rgba(43,43,43,1)]">
-        
-        {/* Газетный заголовок */}
         <div className="text-center mb-8 border-b-4 border-double border-ink pb-4">
           <h1 className="font-display text-4xl font-bold uppercase tracking-widest text-ink">
             {isSignUp ? 'Регистрация' : 'Вход'}
@@ -56,9 +51,7 @@ export default function Login() {
 
         <form onSubmit={handleAuth} className="space-y-5">
           <div>
-            <label className="block font-display text-sm font-bold uppercase tracking-wider text-ink mb-1">
-              Email
-            </label>
+            <label className="block font-display text-sm font-bold uppercase tracking-wider text-ink mb-1">Email</label>
             <input
               type="email"
               value={email}
@@ -68,9 +61,7 @@ export default function Login() {
             />
           </div>
           <div>
-            <label className="block font-display text-sm font-bold uppercase tracking-wider text-ink mb-1">
-              Пароль
-            </label>
+            <label className="block font-display text-sm font-bold uppercase tracking-wider text-ink mb-1">Пароль</label>
             <input
               type="password"
               value={password}
