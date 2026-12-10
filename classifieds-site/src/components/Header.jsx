@@ -106,7 +106,7 @@ export default function Header() {
               </button>
             </div>
           ) : (
-            /* Если пользователь не вошел */
+            /* Если пользователь не вошел *///ааа негры
             <Link 
               to="/login" 
               className="px-4 py-2 border-2 border-ink text-ink hover:bg-ink hover:text-paper transition-colors font-bold"
