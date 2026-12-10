@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts'
 
 export default function Admin() {
   const [loading, setLoading] = useState(true)
@@ -30,7 +29,6 @@ export default function Admin() {
         return
       }
 
-      // Загружаем данные для статистики
       const { count: usersCount } = await supabase.from('profiles').select('*', { count: 'exact', head: true })
       const { count: listingsCount, data: listingsData } = await supabase.from('listings').select('*', { count: 'exact' })
       
@@ -44,6 +42,8 @@ export default function Admin() {
         const chartArray = Object.keys(categoriesCount).map(key => ({
           name: key, count: categoriesCount[key]
         }))
+        // Сортируем по убыванию для красоты
+        chartArray.sort((a, b) => b.count - a.count)
         setChartData(chartArray)
       }
       setLoading(false)
@@ -59,6 +59,9 @@ export default function Admin() {
     )
   }
 
+  // Находим максимальное значение для графика (чтобы полоски были пропорциональны)
+  const maxCount = Math.max(...chartData.map(d => d.count), 1)
+
   return (
     <div className="min-h-screen bg-paper py-12 px-4">
       <div className="max-w-6xl mx-auto">
@@ -67,6 +70,7 @@ export default function Admin() {
           <button onClick={() => navigate('/')} className="font-body text-ink-light hover:text-ink underline">Вернуться на сайт</button>
         </div>
 
+        {/* Цифры */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
           <div className="bg-paper-dark border-2 border-ink p-6 text-center shadow-[4px_4px_0px_0px_rgba(43,43,43,1)]">
             <h3 className="font-body text-sm uppercase text-ink-light mb-2">Всего пользователей</h3>
@@ -78,17 +82,28 @@ export default function Admin() {
           </div>
         </div>
 
+        {/* CSS-График */}
         <div className="bg-paper-dark border-2 border-ink p-6 shadow-[4px_4px_0px_0px_rgba(43,43,43,1)]">
           <h2 className="font-display text-2xl font-bold mb-6">Популярность категорий</h2>
-          <div className="h-64 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={chartData}>
-                <XAxis dataKey="name" tick={{ fill: '#2b2b2b', fontFamily: 'serif' }} />
-                <YAxis allowDecimals={false} tick={{ fill: '#2b2b2b' }} />
-                <Tooltip contentStyle={{ backgroundColor: '#f4f1ea', border: '2px solid #2b2b2b' }} />
-                <Bar dataKey="count" fill="#9b3a2e" />
-              </BarChart>
-            </ResponsiveContainer>
+          <div className="space-y-4">
+            {chartData.length === 0 ? (
+              <p className="font-body text-ink-light italic">Нет данных для графика.</p>
+            ) : (
+              chartData.map(item => (
+                <div key={item.name} className="font-body">
+                  <div className="flex justify-between mb-1 text-sm">
+                    <span>{item.name}</span>
+                    <span className="font-bold">{item.count}</span>
+                  </div>
+                  <div className="w-full bg-ink/10 h-4 border border-ink">
+                    <div 
+                      className="bg-accent-brick h-full" 
+                      style={{ width: `${(item.count / maxCount) * 100}%` }}
+                    ></div>
+                  </div>
+                </div>
+              ))
+            )}
           </div>
         </div>
       </div>
