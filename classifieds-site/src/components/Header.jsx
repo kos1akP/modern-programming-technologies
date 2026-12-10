@@ -26,13 +26,23 @@ export default function Header() {
 
   // Проверка, является ли пользователь админом
   const checkAdmin = async (userId) => {
-    const { data } = await supabase
-      .from('profiles')
-      .select('is_admin')
-      .eq('id', userId)
-      .single()
-    
-    if (data?.is_admin) setIsAdmin(true)
+    try {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('is_admin')
+        .eq('id', userId)
+        .maybeSingle() // Используем maybeSingle вместо single
+      
+      if (error) {
+        console.error("Ошибка проверки админа:", error.message)
+        return
+      }
+      if (data && data.is_admin) {
+        setIsAdmin(true)
+      }
+    } catch (e) {
+      console.error("Критическая ошибка проверки админа:", e)
+    }
   }
 
   // Функция выхода из аккаунта
