@@ -2,6 +2,7 @@ import { HashRouter, Routes, Route } from 'react-router-dom'
 import Home from './pages/Home'
 import Login from './pages/Login'
 import CreateListing from './pages/CreateListing'
+import Admin from './pages/Admin'
 
 export default function App() {
   return (
@@ -10,6 +11,7 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
         <Route path="/create" element={<CreateListing />} />
+        <Route path="/admin" element={<Admin />} />
       </Routes>
     </HashRouter>
   )
