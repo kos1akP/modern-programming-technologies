@@ -4,5 +4,5 @@ import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  base: '/modern-programming-technologies/', // <-- Добавьте эту строку
+  base: '/modern-programming-technologies/', // Обратите внимание на слэши
 })
