@@ -91,7 +91,7 @@ export default function Home() {
       </section>
 
       {/* Список объявлений */}
-      <section className="max-w-6xl mx-auto px-4 pb-12 min-h-[300px]">
+      <section className="max-w-6xl mx-auto px-4 pb-12 min-h-75">
         {loading ? (
           <p className="text-center font-body text-ink-light italic py-12 text-lg">
             Загрузка объявлений...
