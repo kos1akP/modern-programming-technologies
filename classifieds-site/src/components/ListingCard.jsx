@@ -2,7 +2,7 @@ export default function ListingCard({ listing }) {
   return (
     <article className="bg-paper-dark border-2 border-ink flex flex-col hover:shadow-[4px_4px_0px_0px_rgba(43,43,43,1)] transition-shadow overflow-hidden">
       {/* Блок с фото */}
-      <div className="h-48 bg-gray-300 border-b-2 border-ink w-full overflow-hidden flex items-center justify-center">
+      <div className="h-48 bg-gray-300 border-b-2 border-ink w-full overflow-hidden flex items-center justify-center relative">
         {listing.image_url ? (
           <img src={listing.image_url} alt={listing.title} className="w-full h-full object-cover" />
         ) : (
@@ -17,9 +17,18 @@ export default function ListingCard({ listing }) {
         <p className="font-display text-xl font-bold text-accent-brick">
           {listing.price.toLocaleString('ru-RU')} ₽
         </p>
-        <p className="font-body text-xs text-ink-light uppercase tracking-wider">
-          {listing.category} · {listing.city}
-        </p>
+        
+        <div className="flex justify-between items-center text-xs text-ink-light uppercase tracking-wider font-body">
+          <span>{listing.category} · {listing.city}</span>
+        </div>
+
+        {/* Красивый вывод автора */}
+        {listing.profiles?.email && (
+          <p className="font-body text-xs text-ink-light mt-1 border-t border-ink/20 pt-2">
+            Автор: <span className="font-bold">{listing.profiles.email.split('@')[0]}</span>
+          </p>
+        )}
+
         <div className="w-full h-px bg-ink my-2 opacity-30"></div>
         <p className="font-body text-sm text-ink leading-relaxed line-clamp-3">
           {listing.description}
