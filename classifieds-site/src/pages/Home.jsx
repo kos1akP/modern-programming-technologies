@@ -2,10 +2,25 @@ import { useState, useMemo } from 'react'
 import Header from '../components/Header'
 import ListingCard from '../components/ListingCard'
 import { mockListings } from '../data/mockListings'
+import { useEffect } from 'react'
+import { supabase } from '../lib/supabase'
 
 export default function Home() {
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('Все')
+  useEffect(() => {
+  async function checkSupabase() {
+    console.log("Пытаюсь подключиться к Supabase...")
+    const { data, error } = await supabase.from('listings').select('*')
+    
+    if (error) {
+      console.error("❌ Ошибка подключения к базе:", error.message)
+    } else {
+      console.log("✅ Подключение к PostgreSQL успешно! Данные из таблицы listings:", data)
+    }
+  }
+  checkSupabase()
+}, [])
 
   const categories = ['Все', ...new Set(mockListings.map(l => l.category))]
 
