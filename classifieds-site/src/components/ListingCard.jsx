@@ -1,18 +1,19 @@
 export default function ListingCard({ listing, isAdmin, onDelete }) {
-  const handleDelete = async () => {
-    if (window.confirm('Вы уверены, что хотите удалить это объявление?')) {
-      await onDelete(listing.id)
+  
+  const handleDelete = () => {
+    if (window.confirm(`Удалить объявление "${listing.title}"?`)) {
+      onDelete(listing.id);
     }
-  }
+  };
 
   return (
-    <article className="bg-paper-dark border-2 border-ink flex flex-col hover:shadow-[4px_4px_0px_0px_rgba(43,43,43,1)] transition-shadow overflow-hidden relative">
+    <article className="relative bg-paper-dark border-2 border-ink flex flex-col hover:shadow-[4px_4px_0px_0px_rgba(43,43,43,1)] transition-shadow overflow-hidden">
       
       {/* Кнопка удаления (только для админа) */}
       {isAdmin && (
         <button 
           onClick={handleDelete}
-          className="absolute top-2 right-2 bg-accent-brick text-paper font-bold px-2 py-1 text-xs uppercase border-2 border-ink hover:bg-ink transition-colors z-10"
+          className="absolute top-2 right-2 bg-red-700 text-white font-bold px-3 py-1 text-xs uppercase tracking-wider border-2 border-ink hover:bg-ink transition-colors z-10 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]"
         >
           Удалить
         </button>
@@ -27,6 +28,7 @@ export default function ListingCard({ listing, isAdmin, onDelete }) {
         )}
       </div>
 
+      {/* Контент карточки */}
       <div className="p-4 flex flex-col gap-2 flex-1">
         <h3 className="font-display text-2xl font-bold leading-tight text-ink line-clamp-2">
           {listing.title}
@@ -39,6 +41,7 @@ export default function ListingCard({ listing, isAdmin, onDelete }) {
           <span>{listing.category} · {listing.city}</span>
         </div>
 
+        {/* Вывод автора */}
         {listing.profiles?.email && (
           <p className="font-body text-xs text-ink-light mt-1 border-t border-ink/20 pt-2">
             Автор: <span className="font-bold">{listing.profiles.email.split('@')[0]}</span>

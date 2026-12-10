@@ -8,11 +8,13 @@ export default function Home() {
   const [category, setCategory] = useState('Все')
   const [listings, setListings] = useState([]) 
   const [loading, setLoading] = useState(true)
-  const [isAdmin, setIsAdmin] = useState(false) // Новое состояние
+  const [isAdmin, setIsAdmin] = useState(false) 
 
   useEffect(() => {
-    async function init() {
-      // 1. Проверяем, админ ли пользователь
+    async function initPage() {
+      setLoading(true)
+      
+      // 1. Проверяем, вошел ли пользователь и админ ли он
       const { data: { user } } = await supabase.auth.getUser()
       if (user) {
         const { data: profile } = await supabase
@@ -20,32 +22,33 @@ export default function Home() {
           .select('is_admin')
           .eq('id', user.id)
           .single()
-        if (profile?.is_admin) setIsAdmin(true)
+        
+        if (profile?.is_admin) {
+          setIsAdmin(true)
+          console.log("✅ Статус администратора подтвержден")
+        }
       }
 
-      // 2. Загружаем объявления
-      await fetchListings()
+      // 2. Загружаем объявления с email авторов
+      const { data, error } = await supabase
+        .from('listings')
+        .select(`
+          *,
+          profiles!fk_user ( email )
+        `)
+        .order('created_at', { ascending: false })
+
+      if (error) {
+        console.error("Ошибка при загрузке:", error.message)
+      } else {
+        setListings(data || [])
+      }
+      
+      setLoading(false)
     }
-    init()
+    
+    initPage()
   }, [])
-
-  const fetchListings = async () => {
-    setLoading(true)
-    const { data, error } = await supabase
-      .from('listings')
-      .select(`
-        *,
-        profiles!fk_user ( email )
-      `)
-      .order('created_at', { ascending: false })
-
-    if (error) {
-      console.error("Ошибка при загрузке:", error.message)
-    } else {
-      setListings(data || [])
-    }
-    setLoading(false)
-  }
 
   // Функция удаления объявления
   const handleDeleteListing = async (id) => {
@@ -53,7 +56,7 @@ export default function Home() {
     if (error) {
       alert('Ошибка удаления: ' + error.message)
     } else {
-      // Обновляем список без перезагрузки страницы
+      // Убираем удаленное объявление из списка на экране без перезагрузки
       setListings(prev => prev.filter(l => l.id !== id))
     }
   }
@@ -73,6 +76,13 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-paper">
       <Header />
+
+      {/* ЗЕЛЕНАЯ ПЛАШКА ДЛЯ ПРОВЕРКИ (можно удалить потом) */}
+      {isAdmin && (
+        <div className="bg-green-200 text-green-900 text-center py-2 font-bold border-b-2 border-ink">
+          ✅ ВЫ ВОШЛИ КАК АДМИН (Кнопки удаления активны)
+        </div>
+      )}
 
       <section className="border-b-2 border-ink">
         <div className="max-w-6xl mx-auto px-4 py-12 text-center">
