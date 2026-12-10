@@ -1,6 +1,23 @@
-export default function ListingCard({ listing }) {
+export default function ListingCard({ listing, isAdmin, onDelete }) {
+  const handleDelete = async () => {
+    if (window.confirm('Вы уверены, что хотите удалить это объявление?')) {
+      await onDelete(listing.id)
+    }
+  }
+
   return (
-    <article className="bg-paper-dark border-2 border-ink flex flex-col hover:shadow-[4px_4px_0px_0px_rgba(43,43,43,1)] transition-shadow overflow-hidden">
+    <article className="bg-paper-dark border-2 border-ink flex flex-col hover:shadow-[4px_4px_0px_0px_rgba(43,43,43,1)] transition-shadow overflow-hidden relative">
+      
+      {/* Кнопка удаления (только для админа) */}
+      {isAdmin && (
+        <button 
+          onClick={handleDelete}
+          className="absolute top-2 right-2 bg-accent-brick text-paper font-bold px-2 py-1 text-xs uppercase border-2 border-ink hover:bg-ink transition-colors z-10"
+        >
+          Удалить
+        </button>
+      )}
+
       {/* Блок с фото */}
       <div className="h-48 bg-gray-300 border-b-2 border-ink w-full overflow-hidden flex items-center justify-center relative">
         {listing.image_url ? (
@@ -22,7 +39,6 @@ export default function ListingCard({ listing }) {
           <span>{listing.category} · {listing.city}</span>
         </div>
 
-        {/* Красивый вывод автора */}
         {listing.profiles?.email && (
           <p className="font-body text-xs text-ink-light mt-1 border-t border-ink/20 pt-2">
             Автор: <span className="font-bold">{listing.profiles.email.split('@')[0]}</span>

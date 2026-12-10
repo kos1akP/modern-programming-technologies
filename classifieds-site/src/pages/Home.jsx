@@ -8,29 +8,55 @@ export default function Home() {
   const [category, setCategory] = useState('Все')
   const [listings, setListings] = useState([]) 
   const [loading, setLoading] = useState(true)
+  const [isAdmin, setIsAdmin] = useState(false) // Новое состояние
 
   useEffect(() => {
-    async function fetchListings() {
-      setLoading(true)
-      
-      // Запрашиваем объявления и СРАЗУ подтягиваем email автора из profiles
-      const { data, error } = await supabase
-        .from('listings')
-       .select(`
-  *,
-  profiles!fk_user ( email )
-`)
-        .order('created_at', { ascending: false })
-
-      if (error) {
-        console.error("Ошибка при загрузке объявлений:", error.message)
-      } else {
-        setListings(data || [])
+    async function init() {
+      // 1. Проверяем, админ ли пользователь
+      const { data: { user } } = await supabase.auth.getUser()
+      if (user) {
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('is_admin')
+          .eq('id', user.id)
+          .single()
+        if (profile?.is_admin) setIsAdmin(true)
       }
-      setLoading(false)
+
+      // 2. Загружаем объявления
+      await fetchListings()
     }
-    fetchListings()
+    init()
   }, [])
+
+  const fetchListings = async () => {
+    setLoading(true)
+    const { data, error } = await supabase
+      .from('listings')
+      .select(`
+        *,
+        profiles!fk_user ( email )
+      `)
+      .order('created_at', { ascending: false })
+
+    if (error) {
+      console.error("Ошибка при загрузке:", error.message)
+    } else {
+      setListings(data || [])
+    }
+    setLoading(false)
+  }
+
+  // Функция удаления объявления
+  const handleDeleteListing = async (id) => {
+    const { error } = await supabase.from('listings').delete().eq('id', id)
+    if (error) {
+      alert('Ошибка удаления: ' + error.message)
+    } else {
+      // Обновляем список без перезагрузки страницы
+      setListings(prev => prev.filter(l => l.id !== id))
+    }
+  }
 
   const categories = ['Все', ...new Set(listings.map(l => l.category))]
 
@@ -89,7 +115,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="max-w-6xl mx-auto px-4 pb-12 min-h-75">
+      <section className="max-w-6xl mx-auto px-4 pb-12 min-h-[300px]">
         {loading ? (
           <p className="text-center font-body text-ink-light italic py-12 text-lg">
             Загрузка объявлений...
@@ -103,7 +129,12 @@ export default function Home() {
         ) : (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {filtered.map(l => (
-              <ListingCard key={l.id} listing={l} />
+              <ListingCard 
+                key={l.id} 
+                listing={l} 
+                isAdmin={isAdmin} 
+                onDelete={handleDeleteListing} 
+              />
             ))}
           </div>
         )}
