@@ -52,7 +52,7 @@ export default function CreateListing() {
         city,
         description,
         user_id: user?.id,
-        image_url: imageUrl, // Сохраняем ссылку на фото
+        image_url: imageUrl, // Сохраняем ссылку на фото das
       },
     ])
 
