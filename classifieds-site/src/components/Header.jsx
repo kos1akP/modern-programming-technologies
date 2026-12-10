@@ -69,9 +69,12 @@ export default function Header() {
         </Link>
         
         <nav className="flex gap-6 font-body text-sm uppercase tracking-wider items-center">
-          <Link to="/" className="hover:text-accent-brick transition-colors">Главная</Link>
+     
+         <Link to="/about" className="hover:text-accent-brick transition-colors">О проекте</Link>
          
-          
+    
+
+  
           {/* Если пользователь вошел в систему */}
           {user ? (
             <div className="flex items-center gap-4">
